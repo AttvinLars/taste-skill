@@ -6,6 +6,9 @@ faster-whisper>=1.0.0
 # NB-Whisper -> CTranslate2-konvertering (setup_model.py)
 transformers>=4.38.0
 
+# Grafisk grensesnitt (app.py)
+gradio>=4.44.0
+
 # Oppsummering (sky-API)
 anthropic>=0.40.0
 # openai>=1.0.0   # avkommenter hvis du bruker backend: openai

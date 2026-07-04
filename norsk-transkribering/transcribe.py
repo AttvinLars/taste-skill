@@ -36,34 +36,64 @@ def _last_diarization_pipeline(hf_token: str, device: str):
     return DiarizationPipeline(use_auth_token=hf_token, device=device)
 
 
-def transkriber(lydfil: str, cfg: dict[str, Any], diariser: bool | None = None,
-                hf_modell: str | None = None) -> dict[str, Any]:
-    """Transkriber (og diariser) en lydfil. Returnerer WhisperX-resultatet."""
+def last_modell(cfg: dict[str, Any]):
+    """Last WhisperX-modellen fra den CT2-konverterte NB-Whisper-mappen.
+
+    Egen funksjon så GUI-et kan laste modellen én gang og gjenbruke den.
+    """
     import whisperx
 
     tr = cfg["transkribering"]
-    dia = cfg["diarisering"]
-    device = tr["device"]
-    compute_type = tr["compute_type"]
     ct2_mappe = tr["ct2_mappe"]
-    sprak = tr["sprak"]
-
-    if diariser is None:
-        diariser = dia["aktiver"]
-
-    if not Path(lydfil).exists():
-        sys.exit(f"Fant ikke lydfilen: {lydfil}")
     if not Path(ct2_mappe).exists():
         sys.exit(
             f"Fant ikke den konverterte modellen i '{ct2_mappe}'.\n"
             f"Kjør først: python setup_model.py"
         )
+    print(f"Laster modell fra {ct2_mappe} "
+          f"(device={tr['device']}, compute_type={tr['compute_type']}) ...")
+    return whisperx.load_model(
+        ct2_mappe, tr["device"], compute_type=tr["compute_type"], language=tr["sprak"]
+    )
 
-    print(f"Laster modell fra {ct2_mappe} (device={device}, compute_type={compute_type}) ...")
-    model = whisperx.load_model(ct2_mappe, device, compute_type=compute_type, language=sprak)
 
-    print(f"Leser lyd: {lydfil}")
-    audio = whisperx.load_audio(lydfil)
+def _normaliser_audio(y, sr: int):
+    """Gjør et lyd-array om til float32 mono 16 kHz (formatet WhisperX vil ha).
+
+    Brukes for live-chunks fra mikrofonen (Gradio gir (sr, np.ndarray))."""
+    import numpy as np
+
+    y = np.asarray(y)
+    if y.ndim > 1:                      # stereo -> mono
+        y = y.mean(axis=1)
+    y = y.astype(np.float32)
+    if y.size and np.abs(y).max() > 1.0:
+        y = y / 32768.0                 # int16-verdier (Gradio-mic) -> [-1, 1]
+    if sr != 16000 and y.size:
+        import torch
+        import torchaudio.functional as AF
+        y = AF.resample(torch.from_numpy(y), sr, 16000).numpy()
+    return y.astype(np.float32)
+
+
+def transkriber_array(audio, cfg: dict[str, Any], model=None,
+                      diariser: bool | None = None) -> dict[str, Any]:
+    """Transkriber (+ valgfri align/diarisering) et lyd-array i minnet.
+
+    `audio` må være float32 mono 16 kHz (bruk `_normaliser_audio` ved behov).
+    Delt kodesti for både CLI (`transkriber`) og GUI-et.
+    """
+    import whisperx
+
+    tr = cfg["transkribering"]
+    dia = cfg["diarisering"]
+    device = tr["device"]
+    sprak = tr["sprak"]
+
+    if diariser is None:
+        diariser = dia["aktiver"]
+    if model is None:
+        model = last_modell(cfg)
 
     print("Transkriberer ...")
     result = model.transcribe(audio, batch_size=tr["batch_size"])
@@ -106,6 +136,19 @@ def transkriber(lydfil: str, cfg: dict[str, Any], diariser: bool | None = None,
                 print(f"  Advarsel: diarisering feilet ({e}). Fortsetter uten talermerking.")
 
     return result
+
+
+def transkriber(lydfil: str, cfg: dict[str, Any], diariser: bool | None = None,
+                hf_modell: str | None = None, model=None) -> dict[str, Any]:
+    """Transkriber (og diariser) en lydfil. Returnerer WhisperX-resultatet."""
+    import whisperx
+
+    if not Path(lydfil).exists():
+        sys.exit(f"Fant ikke lydfilen: {lydfil}")
+
+    print(f"Leser lyd: {lydfil}")
+    audio = whisperx.load_audio(lydfil)
+    return transkriber_array(audio, cfg, model=model, diariser=diariser)
 
 
 def til_markdown(result: dict[str, Any], kilde: str) -> str:

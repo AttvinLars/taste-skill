@@ -7,6 +7,9 @@ config.yaml
 # Nedlastede / konverterte modeller
 models/
 
+# Utdata fra grensesnittet (app.py)
+gui-utdata/
+
 # Python
 __pycache__/
 *.py[cod]

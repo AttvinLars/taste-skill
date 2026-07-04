@@ -11,6 +11,7 @@ inkludert **dialekter**. Den er klart bedre på norsk dialekt enn vanlig
 - 🎙️ **Transkribering** med NB-Whisper (via [WhisperX](https://github.com/m-bain/whisperX) + faster-whisper)
 - 🗣️ **Diarisering** – skiller hvem som sier hva (pyannote)
 - 📝 **Oppsummering / plan** via Claude eller OpenAI
+- 🖥️ **Enkelt grensesnitt** i nettleseren med live nær-sanntids-transkribering (`python app.py`)
 - 🔒 **Lyden forblir lokalt** – kun den ferdige teksten sendes til sky-API-et
 
 ## Personvern
@@ -64,7 +65,32 @@ python setup_model.py
 
 Husk at `ct2_mappe` i `config.yaml` må peke på mappen som ble laget.
 
-## Bruk
+## Grafisk grensesnitt (enklest)
+
+For et enkelt grensesnitt i nettleseren:
+
+```bash
+python app.py
+```
+
+Da åpnes `http://127.0.0.1:7860` med to faner:
+
+- **🎙️ Live (nær sanntid):** Snakk, og teksten kommer fortløpende (noen sekunder
+  på etterskudd). Når du **stopper** opptaket, lages en full transkripsjon med
+  talerskille.
+- **📁 Fil eller opptak:** Last opp en lydfil eller ta opp, og trykk *Transkriber*.
+
+Under begge fanene kan du lage **møtereferat / handlingsplan / notat** og laste
+ned både transkripsjon (`.md`/`.json`) og resultatet (`.md`). Utdata lagres også
+i mappen `gui-utdata/`.
+
+> **Om live-modus:** Talerskille (hvem sa hva) kan ikke gjøres live – pyannote
+> trenger hele opptaket. Live gir derfor ren løpende tekst; den diariserte
+> transkripsjonen kommer når du stopper. Latensen avhenger av modellstørrelse:
+> opplever du live som tregt, bytt til en mindre hovedmodell
+> (`nb-whisper-small`) i `config.yaml`.
+
+## Bruk fra kommandolinjen
 
 Hele løypa i ett steg (lyd → transkripsjon → oppsummering):
 
