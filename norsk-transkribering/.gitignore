@@ -1,0 +1,30 @@
+# Hemmeligheter
+.env
+
+# Lokal konfig (kopier fra config.example.yaml)
+config.yaml
+
+# Nedlastede / konverterte modeller
+models/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env.local
+
+# Lyd- og utdatafiler (ikke sjekk inn private opptak/transkripsjoner)
+*.wav
+*.mp3
+*.m4a
+*.flac
+*.ogg
+*.transcript.json
+*.transcript.md
+*.motereferat.md
+*.handlingsplan.md
+*.notat.md
+
+# OS
+.DS_Store

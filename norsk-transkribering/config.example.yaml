@@ -1,0 +1,38 @@
+# Kopier denne filen til config.yaml og tilpass.
+# config.yaml sjekkes IKKE inn i git (se .gitignore).
+
+transkribering:
+  # NB-Whisper-modell fra Nasjonalbiblioteket (Hugging Face).
+  # Alternativer, økende nøyaktighet / synkende hastighet:
+  #   NbAiLab/nb-whisper-base    (rask, bra for røyktest)
+  #   NbAiLab/nb-whisper-small
+  #   NbAiLab/nb-whisper-medium  (god balanse – standard)
+  #   NbAiLab/nb-whisper-large   (best på dialekt, tregest på CPU)
+  hf_modell: NbAiLab/nb-whisper-medium
+
+  # Mappe der den CT2-konverterte modellen legges (fylles av setup_model.py).
+  ct2_mappe: models/nb-whisper-medium-ct2
+
+  sprak: "no"          # norsk
+  device: cpu          # Apple Silicon: CTranslate2 kjører på CPU (Accelerate)
+  compute_type: int8   # int8 = raskest/minst minne på CPU
+  batch_size: 8
+
+  # Ordjustering (forced alignment). Gir presise tidsstempler per ord.
+  # Valgfritt – diarisering fungerer også uten. Sett til null for å hoppe over.
+  # Norsk wav2vec2 hvis WhisperX ikke har innebygd 'no'-modell:
+  align_modell: NbAiLab/nb-wav2vec2-1b-bokmaal
+
+diarisering:
+  aktiver: true
+  # Sett antall talere hvis du vet det (raskere/mer presist). null = automatisk.
+  min_talere: null
+  max_talere: null
+
+oppsummering:
+  # backend: anthropic | openai
+  backend: anthropic
+  # Modell-id settes i summarize.py (bruker nyeste Claude som standard).
+  # Overstyr her ved behov:
+  # modell: claude-...
+  maks_tokens: 4000

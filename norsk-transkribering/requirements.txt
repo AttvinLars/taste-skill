@@ -1,0 +1,15 @@
+# Transkribering + diarisering
+whisperx>=3.1.1
+ctranslate2>=4.0.0
+faster-whisper>=1.0.0
+
+# NB-Whisper -> CTranslate2-konvertering (setup_model.py)
+transformers>=4.38.0
+
+# Oppsummering (sky-API)
+anthropic>=0.40.0
+# openai>=1.0.0   # avkommenter hvis du bruker backend: openai
+
+# Konfig og hjelpere
+pyyaml>=6.0
+python-dotenv>=1.0.0
